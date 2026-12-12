@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dogfein – demo vernostnej appky</title>
+%%HEAD%%
+<meta name="claude:search" content="Klikateľné demo vernostnej appky kaviarne: zákazník zbiera labky do pečiatkovníka a získava kupóny, obsluha skenuje kartu a pridáva pečiatky, admin spravuje akcie, používateľov a audit. Telefón v strede, vľavo výber používateľa. Prototyp mobilnej aplikácie s ukážkovými údajmi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Modak&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--blue:#4465C4;--blue2:#3a57b3;--pink:#FDCCE4;--bg:#FFFEFD;--ink:#424242;--mut:#5f5f5f;--line:#EDE7DC;--cream:#FFF4E1;--green:#386D49;--red:#b3261e;--gray:#BDBDBD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3eee6;color:var(--ink);font:16px/1.5 'Public Sans',Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{min-height:100vh;display:flex;gap:40px;justify-content:center;align-items:center;padding:24px}
+.side{width:300px;display:flex;flex-direction:column;gap:14px}
+.side h1{margin:0;font:400 40px/1 Modak,sans-serif;color:var(--blue2)}
+.side p{margin:0;font-size:15px}
+.who{display:flex;flex-direction:column;gap:8px}
+.who button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:var(--bg);text-align:left}
+.who button[aria-pressed=true]{border-color:var(--blue);background:#eef1fb}
+.who small{color:var(--mut);font-size:13px}
+.reset{align-self:flex-start;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:transparent;font-weight:700}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;border:10px solid #2b2b2b;background:var(--bg);overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.18);flex:none}
+@media(max-width:820px){.wrap{flex-direction:column;padding:0;gap:0}.side{width:100%;padding:14px 16px;gap:10px}.side .hint{display:none}.who{flex-direction:row;overflow-x:auto}.who button{flex:none}.phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+.body>*{flex-shrink:0}.body,.chips,.who{scrollbar-width:none}.body::-webkit-scrollbar,.chips::-webkit-scrollbar,.who::-webkit-scrollbar{display:none}
+.body{flex:1;overflow-y:auto;min-height:0;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
+h2.t{margin:0;font:400 34px/1 Modak,sans-serif;color:var(--blue2)}
+h3.t{margin:4px 0 0;font:400 26px/1 Modak,sans-serif;color:var(--blue2)}
+.st h2.t,.ad h2.t{font:700 26px/1.2 'Public Sans',sans-serif}
+.st h3.t,.ad h3.t{font:700 19px/1.25 'Public Sans',sans-serif}
+.st h2.t,.st h3.t{color:var(--ink)}.ad h2.t,.ad h3.t{color:var(--green)}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}
+.card{border:2px solid var(--line);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.f{width:100%}.btn[disabled]{opacity:.45;cursor:default}
+.b-blue{background:var(--blue);color:#fff}.b-ink{background:var(--ink);color:var(--cream)}.b-green{background:var(--green);color:#fff}.b-red{background:var(--red);color:#fff}
+.b-out{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
+.g{color:var(--green)}.r{color:var(--red)}
+.paws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.paw{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);box-shadow:inset 0 0 0 2px var(--gray)}
+.paw svg{width:52%;height:52%;fill:var(--gray)}
+.paw.on{background:var(--pink);box-shadow:none}.paw.on svg{fill:var(--blue)}
+.arch{opacity:.55}
+.ticket{position:relative;background:var(--blue);color:#fff;border-radius:18px;padding:14px 18px 14px 20px;display:flex;align-items:center;gap:14px;border:0;width:100%;text-align:left}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-9px}.ticket::after{right:-9px}
+.ticket.gray{background:#e9e6e1;color:var(--ink)}
+.ticket b{display:block;font-size:17px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700}
+.bar{height:10px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--gray);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--line)}
+.tabs button{min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:700;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--blue2)}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 6px 12px;border-top:2px solid var(--line);background:var(--bg)}
+.nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut);min-height:52px;justify-content:flex-end}
+.nav button[aria-current=page]{color:var(--blue2)}
+.nav svg{width:24px;height:24px}
+.nav .qr{width:64px;height:64px;margin:-30px auto 0;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(68,101,196,.4)}
+.nav .qr svg{width:30px;height:30px}
+.hdr{flex:none;display:flex;align-items:center;gap:6px;padding:10px 8px 12px}
+.hdr .tt{flex:1;display:flex;flex-direction:column}.hdr .tt b{font-size:18px}.hdr .tt span{font-size:13px}
+.ib{width:48px;height:48px;flex:none;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center}
+.ib svg{width:24px;height:24px;flex:none}.ib .c svg{width:20px;height:20px}
+.ib .c{width:40px;height:40px;border-radius:50%;background:rgba(255,244,225,.18);box-shadow:inset 0 0 0 1.5px rgba(255,244,225,.55);display:flex;align-items:center;justify-content:center}
+.mode{flex:none;padding:12px 16px}
+.seg{display:grid;gap:0;padding:4px;border-radius:999px;background:rgba(255,254,253,.16)}
+.seg button{min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:14px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.inp{min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;font-weight:400;width:100%}
+.lock{min-height:48px;padding:0 14px;border-radius:12px;background:#F5F2EC;color:var(--mut);display:flex;align-items:center;justify-content:space-between;font-weight:400;font-size:16px}
+.search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:var(--bg)}
+.search input{flex:1;border:0;outline:none;background:transparent;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;font-weight:700;font-size:14px;background:var(--bg);color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.chips button[aria-pressed=true]{background:var(--green);color:#fff}
+.radio{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:15px;text-align:left;width:100%}
+.radio i{width:20px;height:20px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--green)}
+.radio[aria-checked=true]{border-color:var(--green)}.radio[aria-checked=true] i{box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 5px var(--bg),inset 0 0 0 10px var(--green)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step .ctl{display:flex;align-items:center;gap:8px}
+.step .ctl button{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:var(--bg);font-size:22px;font-weight:700;line-height:1}
+.step .ctl b{min-width:34px;text-align:center;font-size:18px}
+.sec{border:2px solid var(--line);border-radius:20px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sec .n{width:28px;height:28px;flex:none;border-radius:50%;background:var(--green);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sec h4{margin:0;font-size:17px;color:var(--green)}
+.li{display:flex;gap:12px;align-items:center;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line);width:100%;background:transparent;border-top:0;border-left:0;border-right:0;text-align:left}
+.ico{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ico svg{width:18px;height:18px}
+.over{position:absolute;inset:0;background:rgba(66,66,66,.55);display:flex;align-items:flex-end;padding:16px;z-index:7}
+.dlg{width:100%;background:var(--bg);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:20px;line-height:1.3}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:6;background:var(--ink);color:var(--cream);border-radius:16px;padding:12px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.empty{padding:22px 16px;border:2px dashed var(--line);border-radius:20px;text-align:center;color:var(--mut);font-size:14px}
+.cam{position:relative;flex:1;min-height:260px;background:#2f2f2f;display:flex;align-items:center;justify-content:center}
+.cam .fr{width:220px;height:220px;border-radius:24px;box-shadow:inset 0 0 0 3px var(--pink);background:rgba(255,255,255,.04)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tile{padding:14px;border:2px solid var(--line);border-radius:16px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:26px;line-height:1.1;color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sel{min-height:44px;padding:0 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;font-size:14px;width:100%}
+.err{color:var(--red);font-size:13px;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(10px);opacity:0}}}
+.welcome{position:fixed;inset:0;z-index:20;background:rgba(43,43,43,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.welcome>div{background:var(--bg);border-radius:28px;padding:28px;max-width:460px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.welcome h2{margin:0;font:400 36px/1.05 Modak,sans-serif;color:var(--blue2)}
+.welcome ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pbar,.shade,.mob{display:none}
+@media(max-width:820px){
+ body.own .side h1,body.own .side .hint,.desk{display:none}.mob{display:inline}
+ body.own .pbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.own .pbar button{white-space:nowrap;flex:none}
+ body.own .pbar{display:flex;position:fixed;top:0;left:0;right:0;height:calc(48px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)!important;z-index:14;background:#2b2b2b;color:#fff;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 0 16px;font-size:14px}
+ body.own .pbar button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px}
+ body.own .wrap{padding-top:calc(48px + env(safe-area-inset-top))}
+ body.own .phone{height:calc(100dvh - 48px - env(safe-area-inset-top))}
+ body.own .side{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(105%);visibility:hidden;transition:transform .2s,visibility .2s}
+ body.own.sheet .side{transform:none;visibility:visible}
+ body.own .side .who{flex-direction:column;overflow:visible}
+ body.own .side::before{content:'Kto je prihlásený?';font-weight:700;font-size:18px}
+ body.own.sheet .shade{display:block;position:fixed;inset:0;z-index:15;background:rgba(43,43,43,.45)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <h1>Dogfein demo</h1>
+    <p class="hint">Klikateľná ukážka vernostnej appky. Vyber, kto je prihlásený, a skúšaj ako zákazník, obsluha aj admin.</p>
+    <div class="who" id="who"></div>
+    <p class="hint sm mut">Ukážkové údaje, nič sa neukladá. Kamera a Google prihlásenie sú len simulované.</p>
+    <button class="reset" id="reset" type="button">Začať odznova</button>
+  </aside>
+  <div class="phone"><div id="app"></div></div>
+</div>
+<script>
+{
+const LOGO_TEXT='%%LOGO_TEXT%%', LOGO_FULL='%%LOGO_FULL%%';
+const PAW='<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="13" ry="11"/><ellipse cx="14" cy="28" rx="6" ry="8"/><ellipse cx="50" cy="28" rx="6" ry="8"/><ellipse cx="24" cy="14" rx="6" ry="8"/><ellipse cx="40" cy="14" rx="6" ry="8"/></svg>';
+const I=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC={back:'M15 6l-6 6 6 6',home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',stamp:'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z',gift:'M4 10h16v10H4zM2 6h20v4H2zM12 6v14M12 6c-2-3-6-3-6 0M12 6c2-3 6-3 6 0',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',chart:'M5 20V12M12 20V5M19 20v-9',pen:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',play:'M8 5v14l11-7z',plus:'M12 5v14M5 12h14',undo:'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',check:'M5 12l5 5 9-10',flag:'M5 21V4h11l-2 4 2 4H5',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',lock:'M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4',file:'M6 3h9l4 4v14H6zM14 3v5h5',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',x:'M6 6l12 12M18 6L6 18',chev:'M9 6l6 6-6 6',phone:'M7 3h10v18H7zM11 18h2',share:'M12 3v12M7 8l5-5 5 5M5 13v8h14v-8',dots:'M12 6h.01M12 12h.01M12 18h.01'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['1.','2.','3.','4.','5.','6.','7.','8.','9.','10.','11.','12.'];
+const BASE=new Date(2026,11,12,14,35);
+const fd=d=>`${d.getDate()}. ${MON[d.getMonth()]} ${d.getFullYear()}`;
+const addDays=n=>{const d=new Date(BASE);d.setDate(d.getDate()+n);return fd(d)};
+const nowT=()=>{const d=new Date(BASE.getTime()+(Date.now()-T0));return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+let T0=Date.now();
+
+function seed(){
+  return {
+    camps:[
+      {id:'c1',name:'Káva',reward:'káva zadarmo',prah:10,lim:3,days:60,status:'run',start:'1. 10. 2026 o 8:00',end:'31. 3. 2027',st:{cust:128,stamps:1412,issued:96,used:71,exp:6,storno:4}},
+      {id:'c2',name:'Psí koláčik',reward:'koláčik pre psa',prah:5,lim:2,days:30,status:'run',start:'1. 11. 2026 o 8:00',end:'',st:{cust:54,stamps:240,issued:21,used:17,exp:1,storno:0}},
+      {id:'c3',name:'Zimný punč',reward:'punč zadarmo',prah:6,lim:2,days:30,status:'run',start:'1. 12. 2026 o 8:00',end:'28. 2. 2027',st:{cust:37,stamps:61,issued:4,used:2,exp:0,storno:1}},
+      {id:'c4',name:'Horúca čokoláda',reward:'horúca čokoláda zadarmo',prah:8,lim:2,days:45,status:'prep',startMode:'now',startAt:'',end:'',st:{cust:0,stamps:0,issued:0,used:0,exp:0,storno:0}},
+      {id:'c5',name:'Jarná limonáda',reward:'limonáda zadarmo',prah:6,lim:2,days:30,status:'sched',startMode:'at',startAt:'1. 3. 2027 o 8:00',end:'31. 5. 2027',st:{cust:0,stamps:0,issued:0,used:0,exp:0,storno:0}},
+      {id:'c6',name:'Letná limonáda',reward:'limonáda zadarmo',prah:8,lim:2,days:30,status:'end',start:'1. 6. 2026',end:'30. 9. 2026',st:{cust:212,stamps:1380,issued:143,used:128,exp:15,storno:3}},
+      {id:'c7',name:'Jesenný čaj',reward:'čaj zadarmo',prah:6,lim:2,days:30,status:'cancel',start:'1. 10. 2026',end:'11. 12. 2026',st:{cust:19,stamps:47,issued:3,used:1,exp:0,storno:0}}
+    ],
+    users:[
+      {id:'u1',name:'Mária Nováková',email:'maria.novakova@gmail.com',card:'DF·7K2M·9QX4',roles:[],stamps:{c1:7,c2:3,c3:1},coupons:[{id:'k1',camp:'c1',st:'act',until:'31. 1. 2027'},{id:'k2',camp:'c1',st:'used',when:'4. 11. 2026 o 9:42',by:'Peter'},{id:'k3',camp:'c6',st:'exp',until:'31. 10. 2026'}],past:[{camp:'c1',have:10,kind:'done',meta:'Dokončené 2. 11. 2026'},{camp:'c6',have:4,kind:'end',meta:'Skončila 30. 9. 2026 · nedokončený pečiatkovník prepadol'},{camp:'c7',have:2,kind:'cancel',meta:'Kaviareň akciu zrušila 11. 12. 2026 · pečiatkovník prepadol'}]},
+      {id:'u2',name:'Jana Kováčová',email:'jana@dogfein.coffee',card:'DF·J4N4·0001',roles:['main','staff'],stamps:{c1:2},coupons:[],past:[]},
+      {id:'u3',name:'Peter Horváth',email:'peter.horvath@gmail.com',card:'DF·P3T3·R7H2',roles:['admin','staff'],perms:['camps','staffRoles','audit'],stamps:{},coupons:[],past:[]},
+      {id:'u4',name:'Lucia Bieliková',email:'lucia.bielikova@gmail.com',card:'DF·LU51·A8B3',roles:['staff'],stamps:{c2:1},coupons:[],past:[]},
+      {id:'u5',name:'Ján Mráz',email:'jan.mraz@gmail.com',card:'DF·JM44·Z2K9',roles:[],stamps:{c1:9,c2:4},coupons:[{id:'k4',camp:'c2',st:'act',until:'10. 1. 2027'}],past:[]},
+      {id:'u6',name:'Eva Lukáčová',email:'eva.lukacova@gmail.com',card:'DF·EV12·L0K5',roles:[],stamps:{},coupons:[],past:[]},
+      {id:'u7',name:'Tomáš Kráľ',email:'tomas.kral@gmail.com',card:'DF·TK90·Q1W8',roles:[],blocked:true,stamps:{c1:3},coupons:[],past:[]}
+    ],
+    audit:[
+      {id:'a1',day:'Dnes · 12. 12. 2026',k:'stamp',who:'Lucia',what:'pridala 2 pečiatky do akcie Káva',sub:'maria.novakova@gmail.com',t:'11:28',d:{Akcia:'Káva',Zmena:'5 → 7 z 10 labiek'}},
+      {id:'a2',day:'Dnes · 12. 12. 2026',k:'issued',who:'Systém',what:'vydal kupón Psí koláčik',sub:'jan.mraz@gmail.com',t:'11:02',d:{Akcia:'Psí koláčik',Dôvod:'dosiahnutý prah 5'}},
+      {id:'a3',day:'Dnes · 12. 12. 2026',k:'block',who:'Jana',what:'zablokovala účet',sub:'tomas.kral@gmail.com',t:'9:12',d:{Zmena:'aktívny → zablokovaný'}},
+      {id:'a4',day:'Dnes · 12. 12. 2026',k:'camp',who:'Peter',what:'naplánoval akciu Jarná limonáda',sub:'štart 1. 3. 2027 o 8:00',t:'8:47',d:{Akcia:'Jarná limonáda'}},
+      {id:'a5',day:'Včera · 11. 12. 2026',k:'role',who:'Jana',what:'pridala rolu obsluha',sub:'lucia.bielikova@gmail.com',t:'18:40',d:{Zmena:'zákazník → obsluha'}},
+      {id:'a6',day:'Včera · 11. 12. 2026',k:'camp',who:'Peter',what:'zrušil akciu Jesenný čaj',sub:'19 zákazníkov v akcii',t:'16:02',d:{Akcia:'Jesenný čaj',Zmena:'beží → zrušená'}},
+      {id:'a7',day:'Včera · 11. 12. 2026',k:'gdpr',who:'Zákazník',what:'zmazal svoj účet',sub:'anonymizovaný zákazník',t:'12:15',d:{}}
+    ]
+  };
+}
+const OWNER=%%OWNER%%;
+const PERS=[['u1','Mária','zákazníčka'],['u4','Lucia','obsluha'],['u3','Peter','admin + obsluha'],['u2','Jana',OWNER?'majiteľka · hlavná adminka':'hlavná adminka + obsluha']];
+let D,S;
+function reset(me){D=seed();T0=Date.now();S={me:me||S?.me||'u2',mode:'cust',scr:'Login',p:{},tab:'a',dlg:null,toast:null,consent:false,f:{role:'cust',blk:false,q:'',type:'all',who:'all',per:'7'},form:null,add:{}};render()}
+
+const me=()=>D.users.find(u=>u.id===S.me);
+const camp=id=>D.camps.find(c=>c.id===id);
+const user=id=>D.users.find(u=>u.id===id);
+const has=(u,r)=>u.roles.includes(r);
+const isStaff=u=>has(u,'staff');
+const isAdmin=u=>has(u,'admin')||has(u,'main');
+const running=()=>D.camps.filter(c=>c.status==='run');
+const first=n=>n.split(' ')[0];
+const fem=u=>/a$/.test(first(u.name));
+const vb=(u,m,f)=>fem(u)?f:m;
+
+function go(scr,p){S.scr=scr;S.p=p||{};S.tab='a';const b=document.querySelector('.body');render();const nb=document.querySelector('.body');if(nb)nb.scrollTop=0}
+function toast(t){S.toast=t;render();clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast=null;render()},2600)}
+function confirmD(o){S.toast=null;S.dlg=o;render()}
+function log(k,what,sub,d){D.audit.unshift({id:'a'+Date.now()+Math.random(),day:'Dnes · 12. 12. 2026',k,who:first(me().name),what,sub,t:nowT(),d:d||{},ts:Date.now(),by:S.me})}
+
+/* ---------- spoločné časti ---------- */
+function modeBar(){
+  const u=me(),ms=[['cust','Zákazník','Home']];
+  if(isStaff(u))ms.push(['staff','Obsluha','StaffHome']);
+  if(isAdmin(u))ms.push(['admin','Admin','AdminCamps']);
+  if(ms.length<2)return '';
+  const bg={cust:'var(--blue)',staff:'var(--ink)',admin:'var(--green)'}[S.mode];
+  const ink={cust:'var(--blue2)',staff:'var(--ink)',admin:'var(--green)'}[S.mode];
+  const pill=S.mode==='cust'?'#fff':'var(--cream)';
+  return `<div class="mode" style="background:${bg}"><nav class="seg" aria-label="Režim" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(([k,l])=>`<button data-a="mode" data-v="${k}" ${k===S.mode?'aria-current="page"':''} style="background:${k===S.mode?pill:'transparent'};color:${k===S.mode?ink:pill}">${l}</button>`).join('')}</nav></div>`;
+}
+function hdr(title,sub,back,bg,fg,right=''){
+  return `<header class="hdr" style="background:${bg};color:${fg}"><button class="ib" data-a="go" data-v="${back}" aria-label="Späť">${I(IC.back,2.2)}</button><div class="tt"><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>${right}</header>`;
+}
+function hbtn(act,v,icon,label){return `<button class="ib" data-a="${act}" data-v="${v}" aria-label="${label}" title="${label}"><span class="c">${I(icon,2.2)}</span></button>`}
+function paws(have,of,cls=''){let s='';for(let i=0;i<of;i++)s+=`<span class="paw ${i<have?'on':''}">${PAW}</span>`;return `<div class="paws ${cls}" role="img" aria-label="${have} z ${of} labiek">${s}</div>`}
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+function ticket(c,cp,act=true){
+  return `<button class="ticket ${act?'':'gray'}" ${act?'data-a="go" data-v="Card"':'disabled'} type="button"><span style="flex:none">${I(IC.gift,1.5).replace('<svg','<svg width="30" height="30"')}</span><span style="flex:1"><b>${esc(cap(c.reward))}</b><span class="sm">platí do ${esc(cp.until)}</span></span></button>`;
+}
+function nav(cur){
+  const it=[['Home','Domov',IC.home],['Stamps','Pečiatky',IC.stamp],['Card','Karta',IC.qr],['Coupons','Kupóny',IC.gift],['Profile','Profil',IC.user]];
+  return `<nav class="nav" aria-label="Hlavná navigácia">${it.map(([s,l,ic])=>s==='Card'?`<button data-a="go" data-v="Card" aria-label="QR karta"><span class="qr" style="display:flex;align-items:center;justify-content:center">${I(ic,2)}</span></button>`:`<button data-a="go" data-v="${s}" ${cur===s?'aria-current="page"':''}>${I(ic,1.8)}${l}</button>`).join('')}</nav>`;
+}
+function qr(text){
+  let h=0;for(const ch of text)h=(h*31+ch.charCodeAt(0))>>>0;
+  const n=25,cells=[];const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>17;h^=h<<5;h>>>=0;return h%100};
+  const fin=(x,y)=>[[x,y],[x+n-7,y],[x,y+n-7]].some(([a,b])=>false);
+  const inF=(x,y)=>{for(const [a,b] of [[0,0],[n-7,0],[0,n-7]]){if(x>=a&&x<a+7&&y>=b&&y<b+7){const dx=x-a,dy=y-b;return (dx===0||dx===6||dy===0||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4))?1:2}}return 0};
+  let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=inF(x,y);if(f===1||(f===0&&!(x===7||y===7||x===n-8||y===n-8)&&rnd()<48))r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  return `<svg viewBox="-2 -2 29 29" width="230" height="230" role="img" aria-label="QR kód karty" style="background:#fff;border-radius:12px" fill="#222">${r}</svg>`;
+}
+
+/* ---------- zákazník ---------- */
+const SC={};
+SC.Login=()=>`<div class="body" style="background:var(--pink);align-items:center;justify-content:center;text-align:center;gap:18px">
+  <img src="${LOGO_FULL}" alt="Dogfein" style="height:110px;width:auto">
+  <h2 class="t" style="font-size:38px">Vernostná karta</h2>
+  <p style="margin:0;max-width:300px">Zbieraj labky za každú kávu a vymeň plný pečiatkovník za odmenu.</p>
+  <label class="row" style="max-width:320px;text-align:left;font-size:14px;gap:12px;min-height:44px"><input type="checkbox" id="consent" ${S.consent?'checked':''} style="width:22px;height:22px;accent-color:var(--blue)"> <span>Súhlasím so <button type="button" data-a="go" data-v="Policy" data-b="Login" style="border:0;background:none;padding:0;color:var(--blue2);text-decoration:underline;font-weight:700">zásadami spracúvania údajov</button></span></label>
+  <button class="btn b-blue" data-a="login" ${S.consent?'':'disabled'} style="min-width:280px;text-transform:none;letter-spacing:0;font-size:16px"><span style="width:26px;height:26px;border-radius:50%;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700">G</span>Prihlásiť sa cez Google</button>
+  <p class="xs mut" style="margin:0">V ukážke sa prihlási ${esc(me().name)}.</p></div>`;
+
+SC.Home=()=>{const u=me();const act=running();const cps=u.coupons.filter(c=>c.st==='act');
+  return `${modeBar()}<div class="body"><img src="${LOGO_TEXT}" alt="Dogfein" style="height:48px;width:auto;align-self:flex-start">
+  <h3 class="t">Aktívne akcie</h3>${act.length?act.map(c=>{const h=u.stamps[c.id]||0;return `<button class="card" data-a="go" data-v="Stamps" style="border-radius:28px 28px 8px 28px;width:100%;text-align:left"><div class="row sp"><b style="font-size:18px;color:var(--blue2)">${esc(c.name)}</b><span class="sm mut">${h} z ${c.prah}</span></div>${paws(h,c.prah)}<span class="sm mut">Odmena: ${esc(c.reward)}${c.end?' · do '+esc(c.end):''}</span></button>`}).join(''):'<div class="empty">Kaviareň teraz nemá žiadnu akciu. Keď spustí novú, objaví sa tu.</div>'}
+  <h3 class="t">Tvoje kupóny</h3>${cps.length?cps.map(cp=>ticket(camp(cp.camp),cp)).join(''):'<div class="empty">Zatiaľ nemáš kupón. Zbieraj labky a za plný pečiatkovník ho dostaneš.</div>'}
+  </div>${nav('Home')}`};
+
+SC.Stamps=()=>{const u=me();const a=S.tab==='a';
+  const items=a?running().map(c=>({c,h:u.stamps[c.id]||0})):u.past.map(p=>({c:camp(p.camp),h:p.have,p}));
+  return `<div class="body"><h2 class="t">Pečiatky</h2>${tabs()}
+  ${items.length?items.map(({c,h,p})=>`<div class="card ${a?'':'arch'}" style="border-radius:28px 28px 8px 28px${a?'':';background:#f6f3ee'}"><div class="row sp"><b style="font-size:18px;color:${a?'var(--blue2)':'var(--mut)'}">${esc(c.name)}</b><span class="sm mut">${h} z ${c.prah}</span></div>${paws(h,c.prah)}
+   ${p?badge(p.kind)+`<span class="sm mut">${esc(p.meta)}</span>`:`<span class="sm mut">Odmena: ${esc(c.reward)} · ešte ${c.prah-h} ${c.prah-h===1?'labka':(c.prah-h<5?'labky':'labiek')}</span>`}</div>`).join(''):'<div class="empty">Archív je zatiaľ prázdny.</div>'}
+  </div>${nav('Stamps')}`};
+function badge(k){const m={done:['var(--green)','#fff',IC.check,'Dokončené · kupón vydaný'],end:['#6b6b6b','#fff',IC.clock,'Akcia skončila'],cancel:['var(--bg)','var(--red)',IC.x,'Akcia zrušená']}[k];
+  return `<span class="chip" style="align-self:flex-start;background:${m[0]};color:${m[1]};${k==='cancel'?'box-shadow:inset 0 0 0 2px var(--red);':''}text-transform:uppercase;letter-spacing:.05em">${I(m[2],3).replace('<svg','<svg width="14" height="14"')}${m[3]}</span>`}
+function tabs(){return `<div class="tabs" role="tablist"><button role="tab" data-a="tab" data-v="a" aria-selected="${S.tab==='a'}">Aktívne</button><button role="tab" data-a="tab" data-v="b" aria-selected="${S.tab==='b'}">Archív</button></div>`}
+
+SC.Coupons=()=>{const u=me();const a=S.tab==='a';const l=u.coupons.filter(c=>a?c.st==='act':c.st!=='act');
+  return `<div class="body"><h2 class="t">Kupóny</h2>${tabs()}
+  ${l.length?l.map(cp=>{const c=camp(cp.camp);if(a)return ticket(c,cp)+'<span class="xs mut" style="margin-top:-8px">Ťukni a ukáž QR kartu obsluhe.</span>';
+   const used=cp.st==='used';return `<div class="card" style="background:#f6f3ee"><div class="row" style="gap:12px"><span class="ico" style="background:#e3e0da;color:#8a8a8a">${I(IC.gift,1.5)}</span><b style="flex:1;color:var(--mut);${used?'':'text-decoration:line-through'}">${esc(c.reward[0].toUpperCase()+c.reward.slice(1))}</b></div>
+   <span class="chip" style="align-self:flex-start;background:${used?'var(--green)':'#6b6b6b'};color:#fff;text-transform:uppercase;letter-spacing:.05em">${used?'✓ Uplatnený':'Platnosť vypršala'}</span><span class="sm mut">${used?esc(cp.when)+' · obsluha '+esc(cp.by):'Platil do '+esc(cp.until)+' · neuplatnený'}</span></div>`}).join(''):`<div class="empty">${a?'Zatiaľ nemáš kupón. Za plný pečiatkovník ho dostaneš automaticky.':'Archív je zatiaľ prázdny.'}</div>`}
+  </div>${nav('Coupons')}`};
+
+SC.Card=()=>{const u=me();const cps=u.coupons.filter(c=>c.st==='act');
+  return `<div class="body" style="padding:0;gap:0"><div style="background:var(--pink);padding:16px 16px 70px;display:flex;flex-direction:column;align-items:center;gap:6px"><img src="${LOGO_TEXT}" alt="Dogfein" style="height:44px;width:auto"><b style="font-size:18px">${esc(u.name)}</b><span class="sm">Ukáž kód obsluhe pri pulte</span></div>
+  <div style="margin:-58px auto 0;background:#fff;border-radius:24px;padding:16px;box-shadow:0 10px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:8px">${qr(u.card)}<span style="font-weight:700;letter-spacing:.08em">${esc(u.card)}</span></div>
+  <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+  ${cps.length?`<h3 class="t" style="font-size:24px">Môžeš si vypýtať</h3>`+cps.map(cp=>ticket(camp(cp.camp),cp,true).replace('data-a="go" data-v="Card"','')).join(''):''}
+  <h3 class="t" style="font-size:24px">Zbieraš</h3>${running().map(c=>{const h=u.stamps[c.id]||0;return `<div style="display:flex;flex-direction:column;gap:6px"><div class="row sp sm"><b>${esc(c.name)}</b><span>${h} z ${c.prah}</span></div><div class="bar"><i style="width:${h/c.prah*100}%"></i></div></div>`}).join('')}
+  </div></div>${nav('Card')}`};
+
+SC.Profile=()=>{const u=me();const L=(a,v,t,ic,red)=>`<button class="li" data-a="${a}" data-v="${v}" style="padding:8px 16px;${red?'color:var(--red)':''}"><span class="ico" style="background:${red?'#FBE4E2':'var(--line)'}">${I(ic)}</span><span style="flex:1;font-size:16px;font-weight:600">${t}</span>${I(IC.chev).replace('<svg','<svg width="18" height="18"')}</button>`;
+  return `<div class="body"><h2 class="t">Profil</h2><div><b style="font-size:20px">${esc(u.name)}</b><p class="mut" style="margin:2px 0 0">${esc(u.email)}</p></div>
+  <div style="border:2px solid var(--line);border-radius:28px 28px 8px 28px;overflow:hidden">${L('go','Pwa','Pridať appku na plochu',IC.phone)}${L('go','Policy','Zásady spracúvania údajov',IC.file)}${L('export','','Stiahnuť moje údaje',IC.share)}</div>
+  <div style="border:2px solid var(--line);border-radius:28px 28px 8px 28px;overflow:hidden">${L('logout','','Odhlásiť sa',IC.back)}${L('delAcc','','Zmazať účet',IC.trash,1)}</div>
+  </div>${nav('Profile')}`};
+
+SC.Pwa=()=>`${hdr('Pridať na plochu','QR karta bude vždy po ruke','Profile','var(--bg)','var(--ink)')}<div class="body">
+  <div class="card"><b>iPhone (Safari)</b><ol style="margin:0;padding-left:20px"><li>Ťukni na tlačidlo Zdieľať ${I(IC.share).replace('<svg','<svg width="16" height="16" style="vertical-align:-2px"')}.</li><li>Vyber „Pridať na plochu“.</li><li>Potvrď „Pridať“.</li></ol></div>
+  <div class="card"><b>Android (Chrome)</b><ol style="margin:0;padding-left:20px"><li>Ťukni na menu ⋮ vpravo hore.</li><li>Vyber „Inštalovať aplikáciu“.</li><li>Potvrď „Inštalovať“.</li></ol></div>
+  <p class="sm mut" style="margin:0">Na ploche sa objaví ikona Dogfein a appka sa otvorí bez lišty prehliadača.</p></div>`;
+
+SC.Policy=()=>`${hdr('Zásady spracúvania údajov','',S.p.b||'Profile','var(--bg)','var(--ink)')}<div class="body" style="font-size:15px">
+  <p style="margin:0"><b>Prevádzkovateľ:</b> kaviareň Dogfein, Žilina.</p>
+  <p style="margin:0"><b>Aké údaje:</b> meno a e-mail z prihlásenia cez Google, číslo vernostnej karty, pečiatky a kupóny.</p>
+  <p style="margin:0"><b>Prečo:</b> aby sme ti vedeli pripisovať labky a vydávať odmeny.</p>
+  <p style="margin:0"><b>Ako dlho:</b> kým máš účet. Neaktívny účet po 24 mesiacoch anonymizujeme.</p>
+  <p style="margin:0"><b>Tvoje práva:</b> údaje si stiahneš v Profile, účet tam aj zmažeš. História pečiatok ostane bez väzby na teba.</p>
+  <p class="xs mut" style="margin:0">Ukážkový text, presné znenie doplní kaviareň.</p></div>`;
+
+/* ---------- obsluha ---------- */
+const stHdr=(t,s,b)=>hdr(t,s,b,'var(--ink)','var(--cream)');
+function recent(limit){const l=D.audit.filter(a=>(a.k==='stamp'||a.k==='redeem')&&a.who===first(me().name)).slice(0,limit);
+  return l.length?l.map(a=>`<div class="li" style="cursor:default"><span class="ico" style="background:var(--line)">${I(a.k==='stamp'?IC.plus:IC.check)}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px">${esc(a.what)}</span><span class="sm mut">${esc(a.sub)} · ${a.t}</span></span>${a.k==='stamp'&&canStorno(a)?`<button class="btn b-out r" style="min-height:40px;padding:0 12px;font-size:12px" data-a="storno" data-v="${a.id}">Storno</button>`:a.storned?'<span class="xs mut">stornované</span>':''}</div>`).join(''):'<div class="empty">Zatiaľ žiadne úkony. Naskenuj kartu zákazníka.</div>'}
+const canStorno=a=>a.ts&&!a.storned&&Date.now()-a.ts<10*60*1000;
+SC.StaffHome=()=>`${modeBar()}<div class="body st">
+  <button data-a="go" data-v="Scan" style="border:0;border-radius:28px;background:var(--ink);color:var(--cream);padding:22px;display:flex;align-items:center;gap:16px;text-align:left"><span style="width:60px;height:60px;border-radius:50%;background:var(--pink);color:var(--ink);display:flex;align-items:center;justify-content:center">${I(IC.scan).replace('<svg','<svg width="30" height="30"')}</span><span><b style="font-size:20px;display:block">Skenovať kartu</b><span class="sm">Otvorí kameru</span></span></button>
+  <h3 class="t">Zákazník bez karty</h3>${emailSearch('stq')}
+  <h3 class="t">Moje posledné úkony</h3>${recent(6)}<p class="xs mut" style="margin:0">Storno je možné 10 minút po pridaní, neskôr len admin.</p></div>`;
+function emailSearch(id){return `<label class="search">${I(IC.search).replace('<svg','<svg width="20" height="20"')}<input id="${id}" type="email" placeholder="E-mail zákazníka" aria-label="E-mail zákazníka" autocomplete="off"></label><div id="${id}-r"></div>`}
+function searchRes(q){q=q.trim().toLowerCase();if(q.length<2)return '';const l=D.users.filter(u=>u.email.includes(q));
+  return l.length?`<p class="sm mut" style="margin:0 0 4px">Nájdení zákazníci</p>`+l.map(u=>`<button class="li" data-a="scan" data-v="${u.id}" style="padding:8px 12px;background:var(--cream);border-radius:12px;border:0;margin-bottom:6px"><span style="flex:1;overflow-wrap:anywhere">${esc(u.email)}</span>${I(IC.chev).replace('<svg','<svg width="18" height="18"')}</button>`).join(''):'<p class="sm mut" style="margin:0">Nikoho s takým e-mailom sme nenašli.</p>'}
+SC.Scan=()=>`<div style="flex:1;display:flex;flex-direction:column;background:#2f2f2f;color:var(--cream);min-height:0">
+  <header class="hdr"><button class="ib" data-a="go" data-v="StaffHome" aria-label="Späť">${I(IC.back,2.2)}</button><div class="tt"><b>Skenovanie</b><span>Namier kameru na QR kartu</span></div></header>
+  <div class="cam"><div class="fr"></div><span class="sm" style="position:absolute;bottom:14px">V ukážke kameru nahrádza výber nižšie</span></div>
+  <div style="background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:56%;overflow:auto">
+   <b>Simulovať sken karty</b><div class="chips" style="flex-wrap:wrap">${D.users.filter(u=>!u.roles.length||u.id==='u2').map(u=>`<button data-a="scan" data-v="${u.id}" style="color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)">${esc(first(u.name))}</button>`).join('')}<button data-a="go" data-v="Unknown" style="color:var(--red);box-shadow:inset 0 0 0 2px var(--red)">Neznáma karta</button></div>
+   ${emailSearch('scq')}</div></div>`;
+SC.Unknown=()=>`${stHdr('Neznáma karta','','Scan')}<div class="body st" style="align-items:center;text-align:center;justify-content:center"><span class="ico" style="width:72px;height:72px;background:#FBE4E2;color:var(--red)">${I(IC.x,2.4).replace('<svg','<svg width="34" height="34"')}</span><h2 class="t">Kartu sme nenašli</h2><p style="margin:0">Kód nepatrí žiadnej karte Dogfein. Skús skenovať znova alebo nájdi zákazníka podľa e-mailu.</p><button class="btn b-ink f" data-a="go" data-v="Scan">Skenovať znova</button></div>`;
+SC.Blocked=()=>{const u=user(S.p.id);return `${stHdr(u.name,'Karta '+u.card,'Scan')}<div class="body st" style="align-items:center;text-align:center;justify-content:center"><span class="ico" style="width:72px;height:72px;background:#FBE4E2;color:var(--red)">${I(IC.lock,2.2).replace('<svg','<svg width="32" height="32"')}</span><h2 class="t">Účet zablokovaný</h2><p style="margin:0">Na túto kartu sa nedajú pridávať pečiatky ani uplatniť kupóny. Ak ide o omyl, nech sa zákazník obráti na kaviareň.</p><button class="btn b-ink f" data-a="go" data-v="Scan">Nový sken</button></div>`};
+SC.Cust=()=>{const u=user(S.p.id);const cps=u.coupons.filter(c=>c.st==='act');const any=Object.values(S.add).some(v=>v>0);
+  return `${stHdr(u.name,'Karta '+u.card+' · overená','Scan')}<div class="body st">
+  <h3 class="t">Pridať pečiatky</h3>${running().map(c=>{const h=u.stamps[c.id]||0,a=S.add[c.id]||0;const tot=h+a;const nc=Math.floor(tot/c.prah);
+   return `<div class="card"><div class="row sp"><b style="font-size:17px">${esc(c.name)}</b><span class="sm mut">${h} z ${c.prah}</span></div><div class="step"><span class="sm">${a?`+${a} → ${nc?'kupón'+(tot%c.prah?' a '+tot%c.prah+' do ďalšieho kola':''):tot+' z '+c.prah}`:'max. '+c.lim+' na sken'}</span><div class="ctl"><button data-a="addm" data-v="${c.id}" aria-label="Menej" ${a?'':'disabled style="opacity:.35"'}>−</button><b>${a}</b><button data-a="addp" data-v="${c.id}" aria-label="Viac" ${a<c.lim?'':'disabled style="opacity:.35"'}>+</button></div></div></div>`}).join('')||'<div class="empty">Žiadna akcia nebeží.</div>'}
+  <button class="btn b-ink f" data-a="addStamps" ${any?'':'disabled'}>Pridať pečiatky</button>
+  <h3 class="t">Kupóny na uplatnenie</h3>${cps.length?cps.map(cp=>`<div class="ticket" style="cursor:default"><span>${I(IC.gift,1.5).replace('<svg','<svg width="28" height="28"')}</span><span style="flex:1"><b>${esc(cap(camp(cp.camp).reward))}</b><span class="sm">platí do ${esc(cp.until)}</span></span><button class="btn" data-a="redeem" data-v="${cp.id}" style="background:var(--cream);color:var(--ink);min-height:44px;padding:0 14px">Uplatniť</button></div>`).join(''):'<div class="empty">Zákazník nemá kupón na uplatnenie.</div>'}
+  </div>`};
+
+/* ---------- admin ---------- */
+const adTabs=cur=>`<nav class="chips" style="padding:12px 16px;background:var(--line);flex:none" aria-label="Sekcie admina">${[['AdminCamps','Akcie'],['AdminUsers','Používatelia'],['AdminAudit','Audit']].map(([s,l])=>`<button data-a="go" data-v="${s}" aria-pressed="${cur===s}">${l}</button>`).join('')}</nav>`;
+const adHdr=(t,s,b,r)=>hdr(t,s,b,'var(--green)','var(--cream)',r);
+const STAT={run:['beží','var(--green)','#fff'],prep:['pripravená','var(--bg)','var(--green)'],sched:['naplánovaná','var(--bg)','var(--green)'],end:['skončená','var(--line)','var(--ink)'],cancel:['zrušená','var(--bg)','var(--red)']};
+const schip=s=>{const m=STAT[s];return `<span class="chip" style="background:${m[1]};color:${m[2]};${m[1]==='var(--bg)'?`box-shadow:inset 0 0 0 2px ${m[2]}`:''}">${m[0]}</span>`};
+SC.AdminCamps=()=>{const order=['prep','sched','run','end','cancel'];const l=[...D.camps].sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status));
+  const B=(a,v,t,cls,ic)=>`<button class="btn ${cls}" style="flex:1;min-height:44px;font-size:13px;padding:0 10px;letter-spacing:.02em" data-a="${a}" data-v="${v}">${ic?I(ic,2.4).replace('<svg','<svg width="16" height="16"'):''}${t}</button>`;
+  return `${modeBar()}${adTabs('AdminCamps')}<div class="body ad"><h2 class="t">Pečiatkové akcie</h2><button class="btn b-green f" data-a="newCamp">+ Pripraviť akciu</button>
+  ${l.map(c=>{const pre=c.status==='prep'||c.status==='sched';const st=c.st;
+   return `<div class="card" style="${pre?'border:2px dashed var(--green)':''}"><div class="row sp"><b style="font-size:17px;color:${c.status==='cancel'?'var(--mut)':'var(--green)'};${c.status==='cancel'?'text-decoration:line-through':''}">${esc(c.name)}</b>${schip(c.status)}</div>
+   <span style="font-size:14px">Prah ${c.prah} · ${esc(c.reward)}</span>
+   ${c.status==='prep'?'<span class="sm mut">spustí sa ručne · zákazníci ju zatiaľ nevidia</span>':c.status==='sched'?`<span class="row g" style="font-size:14px;font-weight:700;gap:6px">${I(IC.clock,2.4).replace('<svg','<svg width="16" height="16"')}spustí sa ${esc(c.startAt)}</span>`:`<span class="sm mut">${esc(c.start.split(' o ')[0])} – ${c.end?esc(c.end):'bez konca'}</span><span class="sm" style="font-weight:700">${st.cust} zákazníkov · ${st.issued} kupónov · ${st.used} uplatnených</span>`}
+   <div class="row" style="gap:8px;margin-top:4px">${c.status==='prep'?B('start',c.id,'Spustiť','b-green',IC.play)+B('editCamp',c.id,'Upraviť','b-out g'):c.status==='sched'?B('start',c.id,'Spustiť hneď','b-green',IC.play)+B('editCamp',c.id,'Upraviť','b-out g'):c.status==='run'?B('go','AdminStats:'+c.id,'Štatistiky','b-green',IC.chart)+B('editCamp',c.id,'Upraviť','b-out g'):B('go','AdminStats:'+c.id,'Štatistiky','b-green',IC.chart)}</div></div>`}).join('')}</div>`};
+
+SC.AdminStats=()=>{const c=camp(S.p.id),s=c.st;const pct=(a,b)=>b?Math.round(a/b*100):0;const wait=Math.max(0,s.issued-s.used-s.exp);
+  const row=(l,n,p,col)=>`<div style="display:flex;flex-direction:column;gap:6px"><div class="row sp" style="font-size:14px"><span>${l}</span><b>${n}</b></div><div style="height:10px;border-radius:999px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${p}%;background:${col};border-radius:999px"></i></div></div>`;
+  const near=D.users.filter(u=>(u.stamps[c.id]||0)>=c.prah-2).length;
+  return `${adHdr(c.name,STAT[c.status][0]+' · od '+(c.start||'').split(' o ')[0]+(c.end?' do '+c.end:''),'AdminCamps',c.status==='run'?hbtn('editCamp',c.id,IC.pen,'Upraviť akciu'):'')}<div class="body ad">
+  <h2 class="t">Štatistiky</h2><div class="grid2"><div class="tile"><b>${s.cust}</b><span class="sm">zákazníkov zbiera</span></div><div class="tile"><b>${s.stamps.toLocaleString('sk')}</b><span class="sm">pridaných pečiatok</span></div><div class="tile"><b>${s.issued}</b><span class="sm">vydaných kupónov</span></div><div class="tile"><b>${pct(s.used,s.issued)} %</b><span class="sm">kupónov uplatnených</span></div></div>
+  <h3 class="t">Kupóny</h3>${row('Uplatnené',s.used,pct(s.used,s.issued),'var(--green)')}${row('Čakajú na uplatnenie',wait,pct(wait,s.issued),'var(--blue)')}${row('Prepadli',s.exp,pct(s.exp,s.issued),'#9e9e9e')}
+  <p class="sm mut" style="margin:0">Storná: ${s.storno} · blízko kupónu: ${near} ${near===1?'zákazník':near>=2&&near<=4?'zákazníci':'zákazníkov'}</p><p class="xs mut" style="margin:0">Ukážkové čísla, menia sa podľa toho, čo v deme spravíš.</p></div>`};
+
+function campForm(c){const f=S.form;const lockd=c&&c.status==='run';
+  const R=(k,v,l)=>`<button type="button" class="radio" role="radio" aria-checked="${f[k]===v}" data-a="fset" data-v="${k}:${v}"><i></i>${l}</button>`;
+  const sec=(n,t,h,inner)=>`<section class="sec"><div class="row"><span class="n">${n}</span><div><h4>${t}</h4><span class="sm mut">${h}</span></div></div>${inner}</section>`;
+  const lock=v=>`<div class="lock">${esc(v)}${I(IC.lock).replace('<svg','<svg width="18" height="18"')}</div>`;
+  const step=(k,l,lo,hi)=>`<div class="step"><span>${l}</span><div class="ctl g"><button type="button" data-a="fstep" data-v="${k}:-1" aria-label="Menej" ${f[k]<=lo?'disabled style="opacity:.35"':''}>−</button><b style="color:var(--ink)">${f[k]}</b><button type="button" data-a="fstep" data-v="${k}:1" aria-label="Viac" ${f[k]>=hi?'disabled style="opacity:.35"':''}>+</button></div></div>`;
+  return `<div class="body ad">${lockd?`<p class="sm" style="margin:0;padding:12px 14px;border-radius:12px;background:var(--line)">Akcia beží. Zamknuté polia sa nedajú meniť, aby sa nezmenili rozbehnuté pečiatkovníky.</p>`:''}
+  ${S.err?`<p class="err" style="margin:0">${esc(S.err)}</p>`:''}
+  ${sec(1,'Čo zákazník získa','Názov akcie a odmena za plný pečiatkovník',`<label class="fld">Názov akcie<input class="inp" id="f-name" value="${esc(f.name)}" placeholder="napr. Horúca čokoláda"></label>${lockd?`<div class="fld">Odmena${lock(f.reward)}</div>`:`<label class="fld">Odmena<input class="inp" id="f-reward" value="${esc(f.reward)}" placeholder="napr. horúca čokoláda zadarmo"></label>`}`)}
+  ${sec(2,'Zbieranie pečiatok','Koľko labiek treba na kupón',(lockd?`<div class="step"><span>Labiek na kupón</span><span class="lock" style="font-weight:700">${f.prah}&nbsp;${I(IC.lock).replace('<svg','<svg width="18" height="18"')}</span></div>`:step('prah','Labiek na kupón',2,20))+step('lim','Najviac za 1 sken',1,10)+(lockd?'':`<div style="padding:12px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--line);display:flex;flex-direction:column;gap:8px"><span class="xs mut" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Náhľad pre zákazníka</span><div class="row sp"><b style="color:var(--blue2)">${esc(f.name||'Názov akcie')}</b><span class="sm mut">3 z ${f.prah}</span></div>${paws(3,f.prah)}<span class="xs mut">Plný pečiatkovník = ${esc(f.reward||'odmena')}</span></div>`))}
+  ${sec(3,'Trvanie akcie',lockd?'Koniec sa dá posunúť alebo zrušiť':'Kedy sa začne a kedy skončí',(lockd?`<div class="fld">Začiatok${lock('spustená '+c.start)}</div>`:`<b class="sm">Začiatok</b>${R('startMode','now','Ručne – tlačidlom Spustiť v zozname')}${R('startMode','at','Naplánovať na deň a čas')}${f.startMode==='at'?`<label class="fld">Dátum a čas štartu<input class="inp" id="f-startAt" value="${esc(f.startAt)}" placeholder="napr. 1. 3. 2027 o 8:00"></label>`:''}`)+`<b class="sm" style="margin-top:4px">Koniec</b>${R('endMode','none','Bez konca')}${R('endMode','date','Do určitého dátumu')}${f.endMode==='date'?`<label class="fld">Posledný deň akcie<input class="inp" id="f-end" value="${esc(f.end)}" placeholder="napr. 31. 5. 2027"></label>`:''}`)}
+  ${sec(4,'Platnosť kupónu',lockd?'Zmena platí len pre nové kupóny':'Dokedy môže zákazník kupón uplatniť',`<label class="fld">Počet dní platnosti<input class="inp" id="f-days" inputmode="numeric" value="${esc(f.days)}"></label><span class="xs mut">Plynie od chvíle, keď zákazník dosiahne prah a kupón sa aktivuje.</span>`)}
+  <p class="xs mut" style="margin:0">${lockd?'Ukončením sa nové pečiatky prestanú pridávať, vydané kupóny platia do konca platnosti.':'Uložená akcia sa ukáže v zozname. Ručnú spustíš tlačidlom Spustiť, naplánovaná sa spustí sama.'}</p></div>
+  <div style="flex:none;padding:12px 16px 16px;border-top:2px solid var(--line);display:flex;gap:10px">${lockd?`<button class="btn b-out r" style="flex:1" data-a="endCamp" data-v="${c.id}">Ukončiť</button>`:''}<button class="btn b-green" style="flex:1.4" data-a="saveCamp">Uložiť</button></div>`}
+SC.AdminCampForm=()=>{const c=S.p.id?camp(S.p.id):null;const run=c&&c.status==='run';
+  const right=run?hbtn('go','AdminStats:'+c.id,IC.chart,'Štatistiky akcie'):(c?hbtn('dropCamp',c.id,IC.trash,'Zahodiť akciu'):'');
+  return `${adHdr(c?'Upraviť akciu':'Nová akcia',c?c.name+' · '+STAT[c.status][0]:'zákazníci ju nevidia','AdminCamps',right)}${campForm(c)}`};
+
+const ROLE={main:['hlavný admin','var(--green)','#fff',''],admin:['admin','var(--bg)','var(--green)','inset 0 0 0 2px var(--green)'],staff:['obsluha','var(--ink)','var(--cream)',''],cust:['zákazník','var(--line)','var(--ink)',''],blocked:['zablokovaný','var(--bg)','var(--red)','inset 0 0 0 2px var(--red)']};
+const rchip=k=>{const m=ROLE[k];return `<span class="chip" style="background:${m[1]};color:${m[2]};box-shadow:${m[3]||'none'}">${m[0]}</span>`};
+const inRole={cust:u=>!u.roles.length,staff:u=>has(u,'staff'),admin:u=>isAdmin(u)};
+SC.AdminUsers=()=>{const f=S.f;const base=D.users.filter(inRole[f.role]);const l=base.filter(u=>(!f.blk||u.blocked)&&u.email.includes(f.q.toLowerCase()));
+  return `${modeBar()}${adTabs('AdminUsers')}<div class="body ad"><h2 class="t">Používatelia</h2><span class="sm mut" style="margin-top:-6px">Najprv vyber rolu, hľadá sa len v nej.</span>
+  <div class="chips" role="group" aria-label="Rola">${[['cust','Zákazníci'],['staff','Obsluha'],['admin','Admini']].map(([k,l])=>`<button data-a="frole" data-v="${k}" aria-pressed="${f.role===k}">${l} · ${D.users.filter(inRole[k]).length}</button>`).join('')}</div>
+  <button class="row" data-a="fblk" role="checkbox" aria-checked="${f.blk}" style="border:0;background:none;padding:0;min-height:44px;gap:12px;font-size:15px"><span style="width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--red);background:${f.blk?'var(--red)':'var(--bg)'};color:#fff;display:flex;align-items:center;justify-content:center">${f.blk?I(IC.check,3.5).replace('<svg','<svg width="14" height="14"'):''}</span>Len zablokovaní · ${base.filter(u=>u.blocked).length}</button>
+  <label class="search">${I(IC.search).replace('<svg','<svg width="20" height="20"')}<input id="uq" type="email" value="${esc(f.q)}" placeholder="E-mail – ${{cust:'zákazníci',staff:'obsluha',admin:'admini'}[f.role]}" aria-label="Hľadať e-mail"></label>
+  <div id="ulist">${userList(l)}</div></div>`};
+function userList(l){return l.length?l.map(u=>`<button class="card" data-a="go" data-v="AdminUser:${u.id}" style="text-align:left;width:100%;margin-bottom:10px;${u.blocked?'opacity:.75':''}"><b style="font-size:16px">${esc(u.name)}</b><span class="sm mut">${esc(u.email)}</span><span class="row" style="flex-wrap:wrap;gap:6px">${(u.roles.length?u.roles:['cust']).map(rchip).join('')}${u.blocked?rchip('blocked'):''}</span></button>`).join(''):'<div class="empty">V tejto role nikto nevyhovuje.</div>'}
+SC.AdminUser=()=>{const u=user(S.p.id);const iam=me();const main=has(iam,'main');const mains=D.users.filter(x=>has(x,'main')).length;
+  const cb=(k,l,dis,note)=>`<label class="row" style="min-height:44px;gap:12px;font-size:15px;${dis?'opacity:.5':''}"><input type="checkbox" data-role="${k}" ${has(u,k)?'checked':''} ${dis?'disabled':''} style="width:22px;height:22px;accent-color:var(--green)"><span>${l}${note?`<br><span class="xs mut">${note}</span>`:''}</span></label>`;
+  return `${adHdr(u.name,u.email,'AdminUsers')}<div class="body ad">
+  <h3 class="t">Roly</h3>${cb('staff','Obsluha – sken, pečiatky, kupóny')}${cb('admin','Administrátor',!main,main?'':'Mení len hlavný administrátor')}${cb('main','Hlavný administrátor (všetky oprávnenia)',!main||(has(u,'main')&&mains<2),has(u,'main')&&mains<2?'Posledný hlavný administrátor rolu stratiť nemôže':'')}
+  <button class="btn b-green f" data-a="saveRoles" data-v="${u.id}">Uložiť roly</button>
+  <h3 class="t r" style="color:var(--red)">Blokovanie</h3><p class="sm" style="margin:0">Zablokovaný sa neprihlási a jeho karta pri skene ukáže „Účet zablokovaný“. Pečiatky, kupóny aj história ostanú.</p>
+  ${has(u,'main')?'<p class="sm mut" style="margin:0">Hlavného administrátora nemožno zablokovať.</p>':`<button class="btn b-out r f" data-a="block" data-v="${u.id}">${u.blocked?'Odblokovať':'Zablokovať'} používateľa</button>`}
+  <p class="xs mut" style="margin:0">Každá zmena ide do auditu.</p></div>`};
+
+const AT={stamp:[IC.plus,'var(--line)','var(--ink)'],storno:[IC.undo,'#FBE4E2','var(--red)'],issued:[IC.gift,'#E3E8F7','var(--blue2)'],redeem:[IC.check,'#E3E8F7','var(--blue2)'],camp:[IC.flag,'#E2EDE5','var(--green)'],role:[IC.shield,'#E2EDE5','var(--green)'],block:[IC.lock,'#FBE4E2','var(--red)'],gdpr:[IC.file,'var(--line)','var(--ink)']};
+const TYPES=[['all','Všetko'],['stamp','Pečiatky'],['storno','Storná'],['coupon','Kupóny'],['camp','Akcie'],['role','Roly a blokovanie'],['gdpr','Účty (GDPR)']];
+const tmatch=(t,k)=>t==='all'||t===k||(t==='coupon'&&(k==='issued'||k==='redeem'))||(t==='role'&&(k==='role'||k==='block'));
+SC.AdminAudit=()=>{const f=S.f;const whos=[...new Set(D.audit.map(a=>a.who))];const l=D.audit.filter(a=>tmatch(f.type,a.k)&&(f.who==='all'||a.who===f.who)&&(f.per!=='1'||a.day.startsWith('Dnes')));
+  const days=[...new Set(l.map(a=>a.day))];
+  return `${modeBar()}${adTabs('AdminAudit')}<div class="body ad"><h2 class="t">Audit</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><label class="fld xs mut">Obdobie<select class="sel" id="fper">${[['7','7 dní'],['1','Dnes'],['30','30 dní']].map(([k,l])=>`<option value="${k}" ${f.per===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="fld xs mut">Typ úkonu<select class="sel" id="ftype">${TYPES.map(([k,l])=>`<option value="${k}" ${f.type===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="fld xs mut">Kto<select class="sel" id="fwho"><option value="all">Všetci</option>${whos.map(w=>`<option ${f.who===w?'selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
+  ${days.length?days.map(d=>`<section><h4 class="xs mut" style="margin:8px 0 2px;letter-spacing:.08em;text-transform:uppercase">${d}</h4>${l.filter(a=>a.day===d).map(a=>{const t=AT[a.k];return `<button class="li" data-a="go" data-v="AdminAuditItem:${a.id}"><span class="ico" style="background:${t[1]};color:${t[2]}">${I(t[0])}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;line-height:1.35"><b>${esc(a.who)}</b> ${esc(a.what)}</span><span class="sm mut" style="overflow-wrap:anywhere">${esc(a.sub)} · ${a.t}</span></span>${I(IC.chev).replace('<svg','<svg width="18" height="18" style="color:#9e9e9e"')}</button>`}).join('')}</section>`).join(''):'<div class="empty">Žiadne záznamy pre tento filter.</div>'}
+  <p class="xs mut" style="margin:0">Záznamy sa nedajú upraviť ani zmazať.</p></div>`};
+SC.AdminAuditItem=()=>{const a=D.audit.find(x=>x.id===S.p.id);const t=AT[a.k];const kv=(k,v)=>`<div class="kv"><span class="mut">${k}</span><b style="text-align:right;overflow-wrap:anywhere">${esc(v)}</b></div>`;
+  return `${adHdr('Záznam auditu','','AdminAudit')}<div class="body ad"><div class="row" style="gap:12px"><span class="ico" style="width:44px;height:44px;background:${t[1]};color:${t[2]}">${I(t[0])}</span><h2 style="margin:0;font-size:20px;line-height:1.3"><b>${esc(a.who)}</b> ${esc(a.what)}</h2></div>
+  <div>${kv('Kedy',a.day.split(' · ')[1]+', '+a.t)}${kv('Kto',a.who)}${kv(a.k==='camp'?'Detail':'Komu',a.sub)}${Object.entries(a.d).map(([k,v])=>kv(k,v)).join('')}</div>
+  ${a.ref?`<h3 class="t">Pôvodný úkon</h3><button class="li" data-a="go" data-v="AdminAuditItem:${a.ref}" style="border:2px solid var(--line);border-radius:16px;padding:8px 14px"><span style="flex:1">${esc(D.audit.find(x=>x.id===a.ref).what)}</span>${I(IC.chev).replace('<svg','<svg width="18" height="18"')}</button>`:''}</div>`};
+
+/* ---------- render ---------- */
+function render(){
+  const app=document.getElementById('app');
+  const [scr,id]=S.scr.split(':');if(id)S.p.id=id;
+  app.className=S.mode==='staff'?'st':S.mode==='admin'?'ad':'';
+  app.innerHTML=(SC[scr]||SC.Home)()+(S.dlg?`<div class="over" data-a="dlgNo"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt" style="color:${S.dlg.danger?'var(--red)':S.mode==='admin'?'var(--green)':'var(--ink)'}">${esc(S.dlg.title)}</h2><p style="margin:0;line-height:1.5">${S.dlg.text}</p>${S.dlg.note?`<div style="padding:12px 14px;border-radius:12px;background:var(--line);font-size:14px">${S.dlg.note}</div>`:''}<div class="row" style="gap:10px;margin-top:4px"><button class="btn b-out" style="flex:1;color:var(--ink)" data-a="dlgNo">Zrušiť</button><button class="btn ${S.dlg.danger?'b-red':S.mode==='admin'?'b-green':S.mode==='staff'?'b-ink':'b-blue'}" style="flex:1" data-a="dlgOk">${esc(S.dlg.ok)}</button></div></div></div>`:'')+(S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:'');
+  const pb=document.getElementById('pbtn');if(pb){const q=PERS.find(x=>x[0]===S.me);pb.textContent=q[1]+' ▾'}
+  document.getElementById('who').innerHTML=PERS.map(([id,n,r])=>`<button type="button" data-p="${id}" aria-pressed="${S.me===id}"><b>${n}</b><small>${r}</small></button>`).join('');
+  const dlg=app.querySelector('.dlg button[data-a=dlgOk]');if(dlg)dlg.focus();
+}
+const readForm=()=>{const f=S.form;for(const k of ['name','reward','startAt','end','days']){const el=document.getElementById('f-'+k);if(el)f[k]=el.value}};
+
+const A={
+  go:v=>{const [s,id]=v.split(':');if(S.scr==='AdminCampForm')readForm();go(s,id?{id}:{})},
+  tab:v=>{S.tab=v;render()},
+  mode:v=>{S.mode=v;go({cust:'Home',staff:'StaffHome',admin:'AdminCamps'}[v])},
+  login:()=>{S.mode='cust';go('Home');toast(vb(me(),'Prihlásený','Prihlásená')+' cez Google ako '+me().name)},
+  logout:()=>{S.mode='cust';S.consent=false;go('Login')},
+  export:()=>confirmD({title:'Stiahnuť moje údaje?',text:'Pripravíme súbor so všetkým, čo o tebe evidujeme: profil, pečiatky, kupóny a históriu.',ok:'Stiahnuť',run:()=>{log('gdpr','stiahol/a svoje údaje',me().email);toast('Súbor je pripravený (v deme sa nesťahuje).')}}),
+  delAcc:()=>confirmD({title:'Zmazať účet?',danger:1,text:'Prídeš o všetky labky a nevyužité kupóny. Meno a e-mail anonymizujeme, história pečiatok ostane bez väzby na teba. Tento krok sa nedá vrátiť.',ok:'Zmazať účet',run:()=>{log('gdpr','zmazal/a svoj účet','anonymizovaný zákazník');S.mode='cust';S.consent=false;go('Login');toast('Účet bol zmazaný (v deme sa po obnovení vráti).')}}),
+  scan:id=>{const u=user(id);S.add={};if(u.blocked)go('Blocked',{id});else go('Cust',{id})},
+  addp:c=>{S.add[c]=(S.add[c]||0)+1;render()},
+  addm:c=>{S.add[c]=Math.max(0,(S.add[c]||0)-1);render()},
+  addStamps:()=>{const u=user(S.p.id);const parts=[];
+    for(const [cid,n] of Object.entries(S.add)){if(!n)continue;const c=camp(cid);const before=u.stamps[cid]||0;let tot=before+n;c.st.stamps+=n;
+      if(!before)c.st.cust++;
+      const a={k:'stamp',what:`${vb(me(),'pridal','pridala')} ${n} ${n===1?'pečiatku':'pečiatky'} do akcie ${c.name}`,sub:u.email,d:{Akcia:c.name,Zmena:`${before} → ${tot} z ${c.prah} labiek`},camp:cid,user:u.id,n};
+      log(a.k,a.what,a.sub,a.d);Object.assign(D.audit[0],{camp:cid,user:u.id,n,before});
+      while(tot>=c.prah){tot-=c.prah;const cp={id:'k'+Date.now()+Math.random(),camp:cid,st:'act',until:addDays(c.days)};u.coupons.unshift(cp);c.st.issued++;D.audit.unshift({id:'a'+Math.random(),day:'Dnes · 12. 12. 2026',k:'issued',who:'Systém',what:'vydal kupón '+c.name,sub:u.email,t:nowT(),d:{Akcia:c.name,Dôvod:'dosiahnutý prah '+c.prah}});parts.push('nový kupón '+c.reward)}
+      u.stamps[cid]=tot;parts.unshift(`+${n} ${c.name}`)}
+    S.add={};toast(parts.join(' · '));},
+  redeem:id=>{const u=user(S.p.id);const cp=u.coupons.find(c=>c.id===id);const c=camp(cp.camp);
+    confirmD({title:'Uplatniť kupón?',text:`<b>${esc(c.reward)}</b> pre ${esc(u.name)}. Vydaj odmenu až po potvrdení.`,ok:'Uplatniť',run:()=>{cp.st='used';cp.when='12. 12. 2026 o '+nowT();cp.by=first(me().name);c.st.used++;log('redeem',`${vb(me(),'uplatnil','uplatnila')} kupón ${c.reward}`,u.email,{Akcia:c.name});toast('Kupón uplatnený – vydaj '+c.reward+'.')}})},
+  storno:id=>{const a=D.audit.find(x=>x.id===id);const u=user(a.user),c=camp(a.camp);
+    confirmD({title:'Stornovať pečiatky?',text:`Odoberie ${a.n} ${a.n===1?'pečiatku':'pečiatky'} v akcii ${esc(c.name)} zákazníkovi ${esc(u.email)}.`,ok:'Stornovať',danger:1,run:()=>{let before=u.stamps[a.camp]||0;let lost='';if(before<a.n){const i=u.coupons.findIndex(k=>k.camp===a.camp&&k.st==='act');if(i>=0){u.coupons.splice(i,1);c.st.issued--;before+=c.prah;lost=' Kupón vydaný týmto pridaním sa zrušil.'}}u.stamps[a.camp]=Math.max(0,before-a.n);a.storned=1;c.st.storno+=a.n;c.st.stamps-=a.n;log('storno',`${vb(me(),'stornoval','stornovala')} ${a.n} ${a.n===1?'pečiatku':'pečiatky'} v akcii ${c.name}`,u.email,{Akcia:c.name,Zmena:`${before} → ${u.stamps[a.camp]} z ${c.prah} labiek`});D.audit[0].ref=a.id;toast('Stornované.'+lost)}})},
+  newCamp:()=>{S.form={name:'',reward:'',prah:8,lim:2,startMode:'now',startAt:'',endMode:'none',end:'',days:'30'};S.err='';go('AdminCampForm')},
+  editCamp:id=>{const c=camp(id);S.form={name:c.name,reward:c.reward,prah:c.prah,lim:c.lim,startMode:c.startMode||'now',startAt:c.startAt||'',endMode:c.end?'date':'none',end:c.end||'',days:String(c.days)};S.err='';go('AdminCampForm',{id})},
+  fset:v=>{readForm();const [k,x]=v.split(':');S.form[k]=x;render()},
+  fstep:v=>{readForm();const [k,d]=v.split(':');const lim={prah:[2,20],lim:[1,10]}[k];S.form[k]=Math.min(lim[1],Math.max(lim[0],S.form[k]+ +d));render()},
+  saveCamp:()=>{readForm();const f=S.form;const id=S.p.id;const c=id?camp(id):null;
+    if(!f.name.trim()||!f.reward.trim()){S.err='Vyplň názov akcie aj odmenu.';render();return}
+    if(f.startMode==='at'&&!f.startAt.trim()&&!(c&&c.status==='run')){S.err='Zadaj dátum a čas štartu.';render();return}
+    const days=parseInt(f.days)||30;S.err='';
+    if(c){Object.assign(c,{name:f.name.trim(),lim:f.lim,days,end:f.endMode==='date'?f.end:''});if(c.status!=='run')Object.assign(c,{reward:f.reward.trim(),prah:f.prah,startMode:f.startMode,startAt:f.startMode==='at'?f.startAt:'',status:f.startMode==='at'?'sched':'prep'});log('camp',`${vb(me(),'upravil','upravila')} akciu ${c.name}`,STAT[c.status][0]);}
+    else{const n={id:'c'+Date.now(),name:f.name.trim(),reward:f.reward.trim(),prah:f.prah,lim:f.lim,days,startMode:f.startMode,startAt:f.startMode==='at'?f.startAt:'',end:f.endMode==='date'?f.end:'',status:f.startMode==='at'?'sched':'prep',st:{cust:0,stamps:0,issued:0,used:0,exp:0,storno:0}};D.camps.push(n);log('camp',`${vb(me(),'pripravil','pripravila')} akciu ${n.name}`,n.status==='sched'?'štart '+n.startAt:'spustí sa ručne')}
+    go('AdminCamps');toast('Akcia uložená.')},
+  start:id=>{const c=camp(id);confirmD({title:c.status==='sched'?`Spustiť ${c.name} hneď?`:`Spustiť akciu ${c.name}?`,text:c.status==='sched'?`Akcia je naplánovaná na ${esc(c.startAt)}. Spustí sa teraz a naplánovaný termín sa zruší.`:'Akcia sa hneď zobrazí zákazníkom a obsluha do nej môže pridávať pečiatky.',note:`Prah <b>${c.prah}</b> a odmena <b>${esc(c.reward)}</b> sa po spustení už nedajú zmeniť.`,ok:'Spustiť',run:()=>{c.status='run';c.start='12. 12. 2026 o '+nowT();c.startAt='';log('camp',`${vb(me(),'spustil','spustila')} akciu ${c.name}`,'zákazníci ju vidia');toast(c.name+' beží. Zákazníci ju už vidia.')}})},
+  endCamp:id=>{const c=camp(id);confirmD({title:`Ukončiť akciu ${c.name}?`,danger:1,text:'Nové pečiatky sa prestanú pridávať. Vydané kupóny platia do konca platnosti, nedokončené pečiatkovníky prepadnú.',ok:'Ukončiť',run:()=>{c.status='cancel';c.end='12. 12. 2026';log('camp',`${vb(me(),'ukončil','ukončila')} akciu ${c.name}`,c.st.cust+' zákazníkov v akcii',{Zmena:'beží → zrušená'});D.users.forEach(u=>{if(u.stamps[id]){u.past.unshift({camp:id,have:u.stamps[id],kind:'cancel',meta:'Kaviareň akciu zrušila 12. 12. 2026 · pečiatkovník prepadol'});delete u.stamps[id]}});go('AdminCamps');toast('Akcia ukončená.')}})},
+  dropCamp:id=>{const c=camp(id);confirmD({title:`Zahodiť akciu ${c.name}?`,danger:1,text:'Pripravená akcia sa zmaže. Zákazníci ju nikdy nevideli. Záznam ostane v audite.',ok:'Zahodiť',run:()=>{D.camps=D.camps.filter(x=>x!==c);log('camp',`${vb(me(),'zahodil','zahodila')} akciu ${c.name}`,'pripravená, nespustená');go('AdminCamps');toast('Akcia zahodená.')}})},
+  frole:v=>{S.f.role=v;S.f.blk=false;render()},
+  fblk:()=>{S.f.blk=!S.f.blk;render()},
+  saveRoles:id=>{const u=user(id);const before=(u.roles.length?u.roles:['cust']).map(r=>ROLE[r][0]).join(', ');
+    const sel=[...document.querySelectorAll('[data-role]')].filter(x=>x.checked).map(x=>x.dataset.role);u.roles=['main','admin','staff'].filter(r=>sel.includes(r));
+    const after=(u.roles.length?u.roles:['cust']).map(r=>ROLE[r][0]).join(', ');if(before===after){toast('Bez zmeny.');return}
+    log('role',`${vb(me(),'zmenil','zmenila')} roly`,u.email,{Zmena:before+' → '+after});
+    if(u.id===S.me&&S.mode==='admin'&&!isAdmin(u)){S.mode='cust';go('Home')}else render();toast('Roly uložené.')},
+  block:id=>{const u=user(id);const b=!u.blocked;confirmD({title:`${b?'Zablokovať':'Odblokovať'} ${u.name}?`,danger:b,text:b?'Neprihlási sa a jeho karta pri skene ukáže „Účet zablokovaný“. Pečiatky, kupóny a história ostanú.':'Účet bude znova fungovať vrátane karty.',ok:b?'Zablokovať':'Odblokovať',run:()=>{u.blocked=b;log('block',`${b?vb(me(),'zablokoval','zablokovala'):vb(me(),'odblokoval','odblokovala')} účet`,u.email,{Zmena:b?'aktívny → zablokovaný':'zablokovaný → aktívny'});toast(b?'Účet zablokovaný.':'Účet odblokovaný.')}})},
+  dlgNo:()=>{S.dlg=null;render()},
+  dlgOk:()=>{const r=S.dlg.run;S.dlg=null;r();render()}
+};
+document.addEventListener('click',e=>{
+  const fs=e.target.closest('[data-fs]');if(fs){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});return}
+  const pm=e.target.closest('[data-pm]');if(pm){document.body.classList.toggle('sheet',pm.dataset.pm==='1');return}
+  const wc=e.target.closest('[data-w]');if(wc){document.querySelector('.welcome')?.remove();return}
+  const p=e.target.closest('[data-p]');if(p){document.body.classList.remove('sheet');S.me=p.dataset.p;S.mode='cust';S.consent=false;S.dlg=null;go('Login');return}
+  const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
+  if(t.classList.contains('over')&&e.target!==t)return;
+  const b=t.dataset.b;if(b)S.p.b=b;
+  A[t.dataset.a]?.(t.dataset.v,t);
+  if(t.dataset.b&&S.scr==='Policy')S.p.b=b,render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='consent'){S.consent=e.target.checked;render()}
+  if(e.target.id==='ftype'){S.f.type=e.target.value;render()}
+  if(e.target.id==='fwho'){S.f.who=e.target.value;render()}
+  if(e.target.id==='fper'){S.f.per=e.target.value;render()}
+});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='stq'||id==='scq')document.getElementById(id+'-r').innerHTML=searchRes(e.target.value);
+  if(id==='uq'){S.f.q=e.target.value;const f=S.f;document.getElementById('ulist').innerHTML=userList(D.users.filter(inRole[f.role]).filter(u=>(!f.blk||u.blocked)&&u.email.includes(f.q.toLowerCase())))}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.dlg){S.dlg=null;render()}});
+document.getElementById('reset').addEventListener('click',()=>{document.body.classList.remove('sheet');reset(S.me)});
+if(OWNER){document.body.classList.add('own');
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const canFs=!standalone&&document.fullscreenEnabled;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);document.body.insertAdjacentHTML('afterbegin','<div class="pbar"><span>Ukážka appky Dogfein</span><span style="display:flex;gap:6px">'+(canFs?'<button type="button" data-fs="1" aria-label="Celá obrazovka" title="Celá obrazovka" style="display:flex;align-items:center;justify-content:center;width:40px;padding:0"><svg width=\'20\' height=\'20\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.2\' stroke-linecap=\'round\' aria-hidden=\'true\'><path d=\'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\'/></svg></button>':'')+'<button type="button" data-pm="1" id="pbtn" aria-label="Zmeniť, kto je prihlásený"></button></span></div><div class="shade" data-pm="0"></div>');document.querySelector('.side h1').textContent='Dogfein appka';
+ if(canFs)document.getElementById('reset').insertAdjacentHTML('beforebegin','<button class="reset" type="button" data-fs="1" style="display:inline-flex;align-items:center;gap:8px"><svg width=\'20\' height=\'20\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.2\' stroke-linecap=\'round\' aria-hidden=\'true\'><path d=\'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\'/></svg>Celá obrazovka</button>');
+ document.querySelectorAll('.side .hint')[0].textContent='Ukážka, ako bude fungovať vernostná appka. Vľavo vyber, kto je prihlásený, a v telefóne skúšaj, čo chceš.';
+ document.querySelectorAll('.side .hint')[1].textContent='Sú to vymyslené údaje a nič sa neukladá, nič nepokazíš. Google prihlásenie aj kamera sú v ukážke len naoko.';
+ document.body.insertAdjacentHTML('beforeend',`<div class="welcome" role="dialog" aria-modal="true" aria-labelledby="wt"><div><h2 id="wt">Vitaj v ukážke Dogfein appky</h2><p style="margin:0">Takto bude fungovať vernostná karta kaviarne:</p><ul><li><b>Zákazník</b> zbiera labky za kávu. Plný pečiatkovník = kupón na odmenu.</li><li><b>Obsluha</b> naskenuje kartu v telefóne, pridá labky a uplatní kupón.</li><li><b>Ty ako majiteľka</b> pripravuješ akcie, prideľuješ roly a vidíš, kto čo spravil.</li></ul><p class="sm mut" style="margin:0"><span class="desk">Vľavo</span><span class="mob">Hore vpravo</span> vyberieš, kto je prihlásený. Údaje sú vymyslené a nič sa neukladá, takže nič nepokazíš.</p>`+(ios&&!standalone?`<p class="sm" style="margin:0;padding:12px 14px;border-radius:12px;background:var(--line)"><b>Na celú obrazovku:</b> v Safari ťukni na Zdieľať a potom Pridať na plochu. Ukážka sa otvorí ako appka.</p>`:canFs?`<p class="sm" style="margin:0">Na celú obrazovku: tlačidlo so štyrmi rohmi <span class="mob">hore</span><span class="desk">vľavo</span>.</p>`:``)+`<button class="btn b-blue" data-w="1" style="align-self:flex-start">Začať</button></div></div>`)}
+reset(OWNER?'u1':'u2');
+}
+</script>
+</body>
+</html>
