@@ -1,2 +1,33 @@
-dist/
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vs/
+.idea/
+*.user
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Tajomstvá
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# Claude
+.claude/settings.local.json
+.claude/worktrees/
+
+# Python
 __pycache__/
+
+# Projekt
+dist/
